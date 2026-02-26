@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empreinte Carbone de l'IA</title>
+    <style>
+        :root {
+            --color-bg-primary: #020204;
+            --color-bg-secondary: #080d17;
+            --color-bg-accent: #334155;
+            --color-bg-stat: #0f2a22;
+            --color-text-primary: #f1f5f9;
+            --color-text-secondary: #cbd5e1;
+            --color-accent: #22c55e;
+            --color-success: #10b981;
+            --color-error: #ef4444;
+            --color-warning: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--color-bg-primary) 0%, var(--color-bg-secondary) 100%);
+            color: var(--color-text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: rgba(22, 163, 74, 0.2);
+            border-radius: 16px;
+            border: 1px solid rgba(34, 197, 94, 0.35);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: var(--color-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--color-text-secondary);
+            font-size: 1.1rem;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background: var(--color-bg-secondary);
+            border: 2px solid var(--color-accent);
+            color: var(--color-text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--color-accent);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+        }
+
+        .nav-btn.active {
+            background: var(--color-accent);
+            color: var(--color-bg-primary);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--color-bg-secondary);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--color-accent);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(22, 163, 74, 0.2);
+        }
+
+        .card h3 {
+            color: var(--color-accent);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .card p, .card ul {
+            color: var(--color-text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .card ul {
+            padding-left: 20px;
+        }
+
+        .card li {
+            margin-bottom: 8px;
+        }
+
+        .stat-box {
+            background: var(--color-bg-stat);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid var(--color-accent);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--color-accent);
+            margin-bottom: 5px;
+        }
+
+        .quiz-container {
+            background: var(--color-bg-secondary);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid var(--color-accent);
+        }
+
+        .question {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            color: var(--color-text-primary);
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            background: var(--color-bg-accent);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--color-text-primary);
+        }
+
+        .option:hover {
+            border-color: var(--color-accent);
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .option.selected {
+            border-color: var(--color-accent);
+            background: rgba(56, 189, 248, 0.2);
+        }
+
+        .option.correct {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: var(--color-success);
+        }
+
+        .option.incorrect {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: var(--color-error);
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .feedback {
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .feedback.correct {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 4px solid var(--color-success);
+            color: var(--color-success);
+        }
+
+        .feedback.incorrect {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid var(--color-error);
+            color: var(--color-error);
+        }
+
+        .quiz-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            background: var(--color-accent);
+            color: var(--color-bg-primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #16833E;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--color-bg-accent);
+            color: var(--color-text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-bg-accent);
+            opacity: 0.8;
+        }
+
+        .score-display {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(34, 211, 238, 0.1));
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .score-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--color-accent);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--color-bg-accent);
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0B411F, var(--color-accent));
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .quiz-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            color: var(--color-text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                flex-direction: column;
+            }
+
+            .quiz-controls {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        .highlight {
+            color: var(--color-accent);
+            font-weight: 600;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--color-bg-accent);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            background: rgba(56, 189, 248, 0.2);
+            color: var(--color-accent);
+            font-weight: 600;
+        }
+
+        .warning-box {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 4px solid var(--color-warning);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            color: var(--color-text-secondary);
+        }
+
+	img, iframe {
+  	    width: 100%;
+  	    height: 100%;
+  	    border-radius: 12px;
+	}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌱 Empreinte Carbone de l'Intelligence Artificielle</h1>
+            <p class="subtitle">Impact environnemental et consommation énergétique des technologies IA</p>
+        </header>
+
+        <nav>
+            <!--button class="nav-btn active" onclick="showSection('accueil')">🏠 Accueil</button-->
+            <button class="nav-btn active" onclick="showSection('etat-lieux')">📊 État des lieux</button>
+            <button class="nav-btn" onclick="showSection('cas-mistral')">🔍 Cas Mistral AI</button>
+            <button class="nav-btn" onclick="showSection('solutions')">💡 Solutions</button>
+            <button class="nav-btn" onclick="showSection('quiz')">🎯 Quiz</button>
+        </nav>
+
+        <!-- Section Accueil -->
+        <!--section id="accueil" class="section active">
+            <div class="content-grid">
+                <div class="card">
+                    <h3>🌍 L'enjeu environnemental</h3>
+                    <p>L'essor de l'intelligence artificielle s'accompagne d'une empreinte carbone croissante, principalement liée à la consommation énergétique des infrastructures et à la multiplication des usages.</p>
+                    <div class="stat-box">
+                        <div class="stat-number">460 TWh</div>
+                        <p>Consommation d'électricité en 2022 par les data centers, crypto-monnaies et IA (2% de la demande mondiale)</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>⚡ Origines des émissions</h3>
+                    <ul>
+                        <li><strong>Fabrication des infrastructures</strong> : Métaux, plastiques, béton</li>
+                        <li><strong>Entraînement des modèles</strong> : Consommation électrique et eau pour les serveurs</li>
+                        <li><strong>Inférence continue</strong> : Usage permanent des modèles IA</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>📈 Projections futures</h3>
+                    <p>Si les moteurs de recherche intègrent massivement l'IA générative, leur consommation électrique pourrait être <span class="highlight">multipliée par 10</span>, représentant près de 10 TWh supplémentaires par an.</p>
+                    <div class="warning-box">
+                        ⚠️ La consommation énergétique liée à l'IA pourrait être <strong>10 fois supérieure en 2026</strong> par rapport à 2023.
+                    </div>
+                </div>
+            </div>
+        </section-->
+
+        <!-- Section État des lieux -->
+        <section id="etat-lieux" class="section active">
+            <div class="card">
+                <h3>📊 Consommation énergétique globale</h3><!--h3>🌍 L'enjeu environnemental</h3-->
+                <p>L'essor de l'intelligence artificielle s'accompagne d'une empreinte carbone croissante, principalement liée à la consommation énergétique des infrastructures et à la multiplication des usages.</p>
+                <div class="stat-box">
+                    <div class="stat-number">460 TWh</div>
+                    <p>Consommation d'électricité en 2022 par les data centers, crypto-monnaies et IA (2% de la demande mondiale)</p>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">209 300 kt CO₂</div>
+                    <p>Émissions de CO₂ estimées pour 460 TWh d'électricité (facteur d'émission global moyen de 455 kt CO₂/TWh en 2023)</p>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">950 smartphones</div>
+                    <p>Équivalent en charges de smartphones pour 1000 requêtes de génération d'image par une IA peu optimisée, soit presque une charge par image générée</p>
+                </div>
+            </div>
+
+            <div class="content-grid">
+            	<div class="card">
+                    <h3>🏭 Origines des émissions</h3>
+                    <ul>
+                    	<li><strong>Fabrication des infrastructures</strong> : Utilisation de grandes quantités de métaux, plastiques et béton</li>
+                    	<li><strong>Entraînement des modèles</strong> : Consommation d'électricité et d'eau pour les serveurs</li>
+                    	<li><strong>Inférence continue</strong> : Usage permanent des modèles IA</li>
+                    </ul>
+                    <h3>🌊 Consommation d'eau</h3>
+                    <p>L'entraînement des modèles IA nécessite beaucoup d'eau via les systèmes de refroidissement des serveurs puissants, créant une pression supplémentaire sur les ressources hydriques.</p>
+                </div>
+            	<div class="card">
+                    <iframe src="https://www.youtube-nocookie.com/embed/v3Q_uC5P1hE?si=b0dGInZPSGcq-ADK" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                </div>
+	    </div>
+            <div class="card">
+                <h3>📈 Projections futures</h3>
+                <p>Si les moteurs de recherche intègrent massivement l'IA générative, leur consommation électrique pourrait être <span class="highlight">multipliée par 10</span>, représentant près de 10 TWh supplémentaires par an.</p>
+                <div class="warning-box">
+                    ⚠️ Au vu de la production actuelle de machines, l’IEA estime que d’ici 2026, l’industrie de l’IA devrait consommer <strong>au moins dix fois</strong> la demande de 2023.
+                </div>
+		
+            </div>
+
+	    <p><a href="https://iea.blob.core.windows.net/assets/6b2fd954-2017-408e-bf08-952fdd62118a/Electricity2024-Analysisandforecastto2026.pdf" target="_blank">IEA – Electricity 2024 Analysis and forecast to 2026</a></p>
+	    <p><a href="https://arxiv.org/pdf/2311.16863" target="_blank">Power Hungry Processing: Watts Driving the Cost of AI Deployment?</a></p>
+	    <p><a href="https://www.technologyreview.com/supertopic/ai-energy-package/" target="_blank">Power Hungry: AI and our energy future | MIT Technology Review</a></p>
+        </section>
+
+        <!-- Section Cas Mistral AI -->
+        <section id="cas-mistral" class="section">
+            <div class="card">
+                <h3>🇫🇷 Transparence de Mistral AI</h3>
+                <p>Mistral AI, en collaboration avec <strong>Carbone 4</strong> et l'<strong>Ademe</strong>, a mené une analyse complète du cycle de vie de son modèle phare « Large 2 », couvrant la conception, l'entraînement, l'exploitation et la fin de vie des serveurs.</p>
+                <p>Cette initiative illustre l'importance de la <span class="highlight">transparence</span> et de la <span class="highlight">quantification des impacts</span> pour orienter les efforts de réduction et sensibiliser les acteurs du secteur.</p>
+            </div>
+
+            <div class="content-grid">
+                <div class="card">
+                    <h3>📉 Impact de Mistral Large 2</h3>
+                    <p>Après 18 mois d'utilisation (janvier 2025), le modèle a généré :</p>
+                    <div class="stat-box">
+                        <div class="stat-number">20,4 kt CO₂</div>
+                        <p>Émissions de carbone</p>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">281 000 m³</div>
+                        <p>Eau consommée</p>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">660 kg Sb eq*</div>
+                        <p>Épuisement des ressources minérales</p>
+                    </div>
+                </div>
+
+                <div class="card">
+		    <img src="ACVMistral.jpg" alt=" ACV Mistral IA">
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🔬 *kg Sb eq (équivalent antimoine)</h3>
+                <p>Unité utilisée dans l'Analyse du Cycle de Vie pour mesurer <strong>l'épuisement des ressources minérales et métalliques non renouvelables</strong>.</p>
+                <ul>
+                    <li>Convertit l'impact de différents éléments sur une base commune</li>
+                    <li>Utilise la rareté des réserves d'antimoine comme référence</li>
+                    <li>Permet de comparer les impacts entre différents matériaux</li>
+                </ul>
+            </div>
+
+	    <p><a href="https://mistral.ai/fr/news/our-contribution-to-a-global-environmental-standard-for-ai" target="_blank">Mistral AI</a></p>
+
+        </section>
+
+        <!-- Section Solutions -->
+        <section id="solutions" class="section">
+            <div class="content-grid">
+            	<div class="card">
+                    <h3>🌍 Implantation géographique des data centers</h3>
+                    <p>La localisation d'un data center joue grandement sur ses besoins en refroidissement.</p>
+                    <ul>
+                        <li><strong>Un climat plus froid</strong> : permet d'alléger le recours aux systèmes de refroidissment en profitant de l'air ambiant (free cooling)</li>
+                        <li><strong>L'accès à de l'électricité peu carbonée</strong> : Réduit significativement l'empreinte carbone d'un data center</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>🏢 Optimisation des infrastructures</h3>
+                    <p>Les systèmes de refroidissement et les serveurs représentent chacun <strong>40% de la consommation totale</strong> d'un data center.</p>
+                    <ul>
+                        <li><strong>Refroidissement haute efficacité</strong> : Réduction de 10% de la demande</li>
+                        <li><strong>Refroidissement direct par eau</strong> : Réduction de 20% avec fluides spécifiques</li>
+                        <li><strong>IA pour l'optimisation</strong> : Google a réduit de 40% la consommation de ses systèmes de refroidissement avec DeepMind</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🧠 Optimisation des algorithmes</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Technique</th>
+                                <th>Principe</th>
+                                <th>Gain énergétique</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Pruning (Élagage)</strong></td>
+                                <td>Suppression des poids/neurones inutiles</td>
+                                <td>Variable</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Quantization</strong></td>
+                                <td>Réduction de la précision (FP32 → INT8)</td>
+                                <td>Variable</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Distillation</strong></td>
+                                <td>Modèle compact dérivé d'un grand modèle</td>
+                                <td>Variable</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Combinaison des 3</strong></td>
+                                <td>Compression + simplification + réduction précision</td>
+                                <td>~50%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Gestion intelligente</strong></td>
+                                <td>Scheduling dynamique, early stopping</td>
+                                <td>10 à 30%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>👤 Un usage raisonné</h3>
+                <ul>
+                    <li><strong>Prioriser les usages à forte valeur ajoutée</strong> : Utiliser l'IA pour des tâches complexes qui nécessitent réellement ses capacités</li>
+                    <li><strong>Éviter l'usage excessif</strong> : Ne pas recourir aux IA génératives pour de simples recherches d'informations</li>
+                    <li><strong>Optimiser les requêtes</strong> : Formuler des questions précises et exiger des réponses concises</li>
+                    <li><strong>Éduquer aux enjeux</strong> : S'informer et partager ses connaissances sur l'impact environnemental</li>
+                    <li><strong>Privilégier les fournisseurs responsables</strong> : Choisir des fournisseurs qui utilisent des énergies renouvelables</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>⚠️ L'effet rebond (Paradoxe de Jevons)</h3>
+                <div class="warning-box">
+                    <p><strong>Améliorer l'efficacité énergétique ne réduit pas la consommation globale, mais l'augmente.</strong></p>
+                    <p>En rendant l'usage moins coûteux, on multiplie les applications, ce qui accroît la demande totale. Dans le numérique, malgré des gains d'efficacité, la baisse des coûts et l'explosion des volumes de données entraînent une hausse continue de la consommation énergétique.</p>
+                </div>
+            </div>
+
+	    <p><a href="https://iea.blob.core.windows.net/assets/6b2fd954-2017-408e-bf08-952fdd62118a/Electricity2024-Analysisandforecastto2026.pdf" target="_blank">IEA – Electricity 2024 Analysis and forecast to 2026</a></p>
+	    <p><a href="https://blog.aubay.com/le-frugal-learning-methodes-de-quantization-pruning-et-knowledge-distillation-2/" target="_blank">Aubay – Le frugal learning</a></p>
+	    <p><a href="https://drane-versailles.region-academique-idf.fr/spip.php?article1167&lang=fr" target="_blank">​Délégation régionale académique au numérique éducatif</a></p>
+
+        </section>
+
+        <!-- Section Quiz -->
+        <section id="quiz" class="section">
+            <div class="quiz-container">
+                <div class="quiz-info">
+                    <span>Question <span id="currentQuestion">1</span>/<span id="totalQuestions">10</span></span>
+                    <span>Score : <span id="currentScore">0</span></span>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+
+                <div id="quizContent">
+                    <h3 class="question" id="questionText"></h3>
+                    <div class="options" id="optionsContainer"></div>
+                    <div class="feedback" id="feedback"></div>
+                </div>
+
+                <div class="quiz-controls">
+                    <button class="btn btn-secondary" onclick="restartQuiz()">🔄 Recommencer</button>
+                    <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Suivant ➡️</button>
+                </div>
+
+                <div id="finalScore" class="score-display" style="display: none;">
+                    <h2>Quiz terminé !</h2>
+                    <div class="score-number"><span id="finalScoreValue">0</span>/<span id="finalTotal">10</span></div>
+                    <p id="scoreMessage"></p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const quizQuestions = [
+            {
+                question: "Quelle quantité d'électricité les data centers, crypto-monnaies et IA ont-ils consommé en 2022 ?",
+                options: ["230 TWh", "460 TWh", "680 TWh", "920 TWh"],
+                correct: 1,
+                explanation: "Les data centers, crypto-monnaies et IA ont consommé 460 TWh d'électricité en 2022, soit 2% de la demande mondiale."
+            },
+            {
+                question: "Combien de charges de smartphone équivalent à 1000 requêtes de génération d'image par une IA peu optimisée ?",
+                options: ["300 charges", "550 charges", "950 charges", "1200 charges"],
+                correct: 2,
+                explanation: "Une IA peu optimisée consomme pour 1000 requêtes autant d'énergie qu'il en faut pour charger 950 smartphones."
+            },
+            {
+                question: "Quelles sont les trois principales origines des émissions de CO₂ liées à l'IA ?",
+                options: [
+                    "Fabrication, entraînement, inférence",
+                    "Transport, stockage, recyclage",
+                    "Marketing, vente, distribution",
+                    "Recherche, développement, tests"
+                ],
+                correct: 0,
+                explanation: "Les trois principales origines sont : la fabrication des infrastructures, la consommation lors de l'entraînement, et l'usage continu pour l'inférence."
+            },
+            {
+                question: "Combien de CO₂ le modèle Mistral Large 2 a-t-il généré après 18 mois d'utilisation ?",
+                options: ["5,4 kt CO₂", "12,8 kt CO₂", "20,4 kt CO₂", "35,6 kt CO₂"],
+                correct: 2,
+                explanation: "Mistral Large 2 a généré 20,4 kt CO₂ après 18 mois d'utilisation, selon l'analyse menée avec Carbone 4 et l'Ademe."
+            },
+            {
+                question: "Combien d'eau le modèle Mistral Large 2 a-t-il consommé après 18 mois ?",
+                options: ["85 000 m³", "145 000 m³", "281 000 m³", "420 000 m³"],
+                correct: 2,
+                explanation: "Le modèle a consommé 281 000 m³ d'eau, principalement pour les systèmes de refroidissement des serveurs."
+            },
+            {
+                question: "Que signifie l'unité 'kg Sb eq' utilisée dans l'analyse du cycle de vie ?",
+                options: [
+                    "Kilogramme de silicium équivalent",
+                    "Kilogramme de soufre équivalent",
+                    "Kilogramme équivalent antimoine",
+                    "Kilogramme de sodium équivalent"
+                ],
+                correct: 2,
+                explanation: "Kg Sb eq (équivalent antimoine) mesure l'épuisement des ressources minérales et métalliques non renouvelables."
+            },
+            {
+                question: "De combien Google a-t-il réduit la consommation de ses systèmes de refroidissement avec DeepMind ?",
+                options: ["20%", "30%", "40%", "60%"],
+                correct: 2,
+                explanation: "Google a réduit de 40% la consommation électrique de ses systèmes de refroidissement en utilisant l'IA DeepMind."
+            },
+            {
+                question: "Quelle technique d'optimisation consiste à supprimer les poids/neurones inutiles d'un modèle ?",
+                options: ["Quantization", "Distillation", "Pruning (Élagage)", "Scheduling"],
+                correct: 2,
+                explanation: "Le Pruning (Élagage) consiste à supprimer les poids non essentiels d'un réseau neuronal pour le rendre plus petit et rapide."
+            },
+            {
+                question: "Quelle technique de refroidissement d'un data center consiste à utiliser l'air ambiant ?",
+                options: ["Mister Freeze", "Quantization", "Radiateur de Jevons", "Free Cooling"],
+                correct: 3,
+                explanation: "Le Free Cooling consiste à utiliser l'air ambiant d'un climat froid afin d'aider a refroidir un data center."
+            },
+            {
+                question: "Quel gain énergétique peut-on obtenir en combinant pruning, quantization et distillation ?",
+                options: ["~20%", "~35%", "~50%", "~75%"],
+                correct: 2,
+                explanation: "La combinaison des trois techniques (compression + simplification + réduction précision) permet un gain d'environ 50%."
+            },
+            {
+                question: "Qu'est-ce que le paradoxe de Jevons (effet rebond) ?",
+                options: [
+                    "L'efficacité énergétique réduit toujours la consommation globale",
+                    "L'efficacité énergétique augmente la consommation globale",
+                    "L'efficacité énergétique n'a aucun effet sur la consommation",
+                    "L'efficacité énergétique stabilise la consommation"
+                ],
+                correct: 1,
+                explanation: "Le paradoxe de Jevons montre que l'amélioration de l'efficacité énergétique ne réduit pas la consommation globale, mais l'augmente en multipliant les usages."
+            },
+            {
+                question: "Quel pourcentage de la consommation d'un data center représentent les systèmes de refroidissement ?",
+                options: ["20%", "30%", "40%", "50%"],
+                correct: 2,
+                explanation: "Les systèmes de refroidissement et les serveurs représentent chacun environ 40% de la consommation totale d'un data center."
+            },
+            {
+                question: "De combien pourrait être multipliée la consommation électrique des moteurs de recherche avec l'intégration massive de l'IA générative ?",
+                options: ["Par 3", "Par 5", "Par 10", "Par 15"],
+                correct: 2,
+                explanation: "Si les moteurs de recherche intègrent massivement l'IA générative, leur consommation électrique pourrait être multipliée par 10."
+            },
+            {
+                question: "Quelle est la meilleure pratique pour utiliser l'IA de manière responsable ?",
+                options: [
+                    "L'utiliser pour toutes les tâches quotidiennes",
+                    "Remplacer tous les outils classiques par l'IA",
+                    "Prioriser les usages à forte valeur ajoutée",
+                    "L'utiliser sans limite pour s'entraîner"
+                ],
+                correct: 2,
+                explanation: "Il faut prioriser les usages à forte valeur ajoutée et utiliser l'IA pour des tâches complexes qui nécessitent réellement ses capacités."
+            },
+            {
+                question: "Que permet la technique de 'quantization' ?",
+                options: [
+                    "Augmenter la taille du modèle",
+                    "Réduire la précision des calculs (FP32 → INT8)",
+                    "Ajouter plus de neurones",
+                    "Créer un modèle plus complexe"
+                ],
+                correct: 1,
+                explanation: "La quantization réduit la précision des poids des modèles neuronaux (de 32 bits flottants à 8 bits ou moins) pour réduire la taille et accélérer les calculs."
+            },
+            {
+                question: "Quel est le facteur d'émission global moyen utilisé pour calculer les émissions de CO₂ en 2023 ?",
+                options: ["255 kt CO₂/TWh", "355 kt CO₂/TWh", "455 kt CO₂/TWh", "555 kt CO₂/TWh"],
+                correct: 2,
+                explanation: "Le facteur d'émission global moyen utilisé est de 455 kt CO₂/TWh en 2023."
+            },
+            {
+                question: "Quelle organisation a collaboré avec Mistral AI pour l'analyse du cycle de vie ?",
+                options: [
+                    "Greenpeace et WWF",
+                    "Carbone 4 et Ademe",
+                    "GIEC et ONU",
+                    "UNESCO et OCDE"
+                ],
+                correct: 1,
+                explanation: "Mistral AI a collaboré avec le cabinet Carbone 4 et l'Ademe (Agence de l'environnement et de la maîtrise de l'énergie)."
+            },
+            {
+                question: "Que permet la technique de 'knowledge distillation' ?",
+                options: [
+                    "Créer un modèle plus grand",
+                    "Transférer les connaissances d'un grand modèle vers un petit modèle",
+                    "Augmenter la consommation énergétique",
+                    "Complexifier l'architecture du réseau"
+                ],
+                correct: 1,
+                explanation: "La knowledge distillation permet à un modèle plus petit (student) d'atteindre une performance similaire à un modèle plus grand (teacher)."
+            },
+            {
+                question: "Quelle réduction de consommation peut-on obtenir avec un refroidissement direct par eau au niveau des puces ?",
+                options: ["5%", "10%", "20%", "30%"],
+                correct: 2,
+                explanation: "Un refroidissement direct par eau au niveau des puces et l'utilisation de fluides spécifiques à faible viscosité peuvent réduire la consommation de 20%."
+            },
+            {
+                question: "Quel pourcentage de la demande mondiale d'électricité représentent les data centers, crypto-monnaies et IA en 2022 ?",
+                options: ["1%", "2%", "4%", "6%"],
+                correct: 1,
+                explanation: "Les data centers, crypto-monnaies et IA représentent environ 2% de la demande mondiale d'électricité en 2022."
+            },
+            {
+                question: "Selon les projections, de combien pourrait augmenter la consommation énergétique de l'IA entre 2023 et 2026 ?",
+                options: ["2 fois", "5 fois", "10 fois", "20 fois"],
+                correct: 2,
+                explanation: "En observant les ventes de serveurs IA, on estime que la consommation énergétique liée à l'IA pourrait être 10 fois supérieure en 2026 par rapport à 2023."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedQuestions = [];
+        let userAnswers = [];
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+
+            if (sectionId === 'quiz' && selectedQuestions.length === 0) {
+                startQuiz();
+            }
+        }
+
+        function startQuiz() {
+            selectedQuestions = selectRandomQuestions(10);
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            document.getElementById('finalScore').style.display = 'none';
+            document.getElementById('quizContent').style.display = 'block';
+            displayQuestion();
+        }
+
+        function selectRandomQuestions(count) {
+            const shuffled = [...quizQuestions].sort(() => Math.random() - 0.5);
+            return shuffled.slice(0, count);
+        }
+
+        function displayQuestion() {
+            const question = selectedQuestions[currentQuestionIndex];
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('totalQuestions').textContent = selectedQuestions.length;
+            document.getElementById('currentScore').textContent = score;
+
+            const progress = ((currentQuestionIndex + 1) / selectedQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            document.getElementById('feedback').classList.remove('show', 'correct', 'incorrect');
+            document.getElementById('nextBtn').disabled = true;
+        }
+
+        function selectOption(selectedIndex) {
+            const question = selectedQuestions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+
+            options.forEach(opt => {
+                opt.classList.add('disabled');
+                opt.onclick = null;
+            });
+
+            options[selectedIndex].classList.add('selected');
+
+            const feedback = document.getElementById('feedback');
+            feedback.classList.add('show');
+
+            if (selectedIndex === question.correct) {
+                options[selectedIndex].classList.add('correct');
+                feedback.classList.add('correct');
+                feedback.innerHTML = `<strong>✓ Correct !</strong><br>${question.explanation}`;
+                score++;
+                document.getElementById('currentScore').textContent = score;
+            } else {
+                options[selectedIndex].classList.add('incorrect');
+                options[question.correct].classList.add('correct');
+                feedback.classList.add('incorrect');
+                feedback.innerHTML = `<strong>✗ Incorrect.</strong><br>La bonne réponse était : ${question.options[question.correct]}<br><br>${question.explanation}`;
+            }
+
+            userAnswers.push(selectedIndex);
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < selectedQuestions.length) {
+                displayQuestion();
+            } else {
+                showFinalScore();
+            }
+        }
+
+        function showFinalScore() {
+            document.getElementById('quizContent').style.display = 'none';
+            const finalScoreDiv = document.getElementById('finalScore');
+            finalScoreDiv.style.display = 'block';
+            
+            document.getElementById('finalScoreValue').textContent = score;
+            document.getElementById('finalTotal').textContent = selectedQuestions.length;
+
+            const percentage = (score / selectedQuestions.length) * 100;
+            let message = '';
+
+            if (percentage === 100) {
+                message = '🏆 Parfait ! Vous maîtrisez parfaitement le sujet du Green IT et de l\'empreinte carbone de l\'IA !';
+            } else if (percentage >= 80) {
+                message = '🎉 Excellent ! Vous avez une très bonne connaissance du sujet.';
+            } else if (percentage >= 60) {
+                message = '👍 Bien joué ! Vous avez de bonnes bases, continuez à approfondir vos connaissances.';
+            } else if (percentage >= 40) {
+                message = '📚 Pas mal, mais il y a encore des notions à réviser. Relisez les sections du cours !';
+            } else {
+                message = '💪 N\'abandonnez pas ! Prenez le temps de relire le contenu et réessayez.';
+            }
+
+            document.getElementById('scoreMessage').textContent = message;
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        window.onload = function() {
+            startQuiz();
+        };
+    </script>
+</body>
+</html>
